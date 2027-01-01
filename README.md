@@ -12,7 +12,7 @@ Estimates the stage of diabetic retinopathy from a photo of the retina. The neur
 
 1. Downloads the model once, prepares it in the background, and keeps it cached for later visits.
 2. Takes a PNG or JPG (click or drag and drop), or a camera frame.
-3. Checks the image. Blank or very dark images are rejected, and images without retina-like colours trigger a warning.
+3. Checks the image. Blank images and images that clearly are not a retina are rejected. Borderline ones need confirmation, and their result is marked as unreliable.
 4. Shows the score for all five stages, and says so when the model is unsure.
 
 | Class | Stage |
@@ -34,7 +34,7 @@ NPDR means non-proliferative diabetic retinopathy.
 
 ## Why the image check exists
 
-A softmax classifier always picks a class. Before the check was added, a completely black image came back as "No Diabetic Retinopathy, 54%". In a health tool, a false all-clear is the worst kind of mistake, so the app now refuses blank images.
+A softmax classifier always picks a class. Before the check was added, a completely black image came back as "No Diabetic Retinopathy, 54%". In a health tool, a false all-clear is the worst kind of mistake, so the app now refuses blank images and images without retina-like colours, such as a photo of the sea.
 
 The check in [`lib/image-check.mjs`](lib/image-check.mjs) only looks at brightness, contrast and colour. Other orange or brown images can still get through.
 

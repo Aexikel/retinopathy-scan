@@ -22,9 +22,14 @@ test("rejects an image that is almost entirely black", () => {
   assert.equal(checkFundusImage(image((x) => (x < 6 ? [200, 90, 40] : [0, 0, 0]))), "blank");
 });
 
-test("flags images without retina-like colours", () => {
-  assert.equal(checkFundusImage(image((x, y) => (y < 40 ? [90, 150, 255] : [50, 160, 50]))), "unusual");
-  assert.equal(checkFundusImage(image((x) => [x * 4, x * 4, x * 4])), "unusual");
+test("rejects images that are clearly not a retina", () => {
+  assert.equal(checkFundusImage(image((x, y) => (y < 40 ? [90, 150, 255] : [50, 160, 50]))), "not-retina");
+  assert.equal(checkFundusImage(image((x, y) => [10, 60 + y, 120 + y * 2])), "not-retina");
+  assert.equal(checkFundusImage(image((x) => [x * 4, x * 4, x * 4])), "not-retina");
+});
+
+test("flags images with only some retina-like colours", () => {
+  assert.equal(checkFundusImage(image((x) => (x < 26 ? [190, 90, 40] : [40, 60, 90]))), "unusual");
 });
 
 test("accepts an orange disc on a black border", () => {

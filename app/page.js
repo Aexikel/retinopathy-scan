@@ -70,6 +70,7 @@ export default function Home() {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState(null);
   const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [unreliable, setUnreliable] = useState(false);
 
   const videoRef = useRef(null);
   const imgRef = useRef(null);
@@ -125,6 +126,7 @@ export default function Home() {
     setScores(null);
     setError(null);
     setNeedsConfirm(false);
+    setUnreliable(false);
   };
 
   const switchMode = (next) => {
@@ -167,10 +169,15 @@ export default function Home() {
       setError("This image is blank or too dark to analyse.");
       return;
     }
+    if (check === "not-retina") {
+      setError("This is not a colour retinal photo, so it was not analysed.");
+      return;
+    }
     if (check === "unusual" && !confirmed) {
       setNeedsConfirm(true);
       return;
     }
+    setUnreliable(check === "unusual");
     setBusy(true);
     try {
       setScores(await classifier(source));
@@ -275,7 +282,7 @@ export default function Home() {
             {error && <p className="text-red-700">{error}</p>}
             {needsConfirm && (
               <p className="text-amber-800">
-                This does not look like a retinal photo, so the result would be meaningless.{" "}
+                This may not be a retinal photo. If it is not, the result will be meaningless.{" "}
                 <button onClick={() => runAnalysis(true)} className="font-semibold underline underline-offset-2">
                   It is one, analyse it
                 </button>
@@ -286,8 +293,13 @@ export default function Home() {
 
         <section aria-label="Result">
           <div aria-live="polite" className="mb-6 min-h-20">
-            <h2 className="text-sm font-medium text-stone-600">{scores ? "Model prediction" : "What the model looks for"}</h2>
+            <h2 className="text-sm font-medium text-stone-600">{!scores ? "What the model looks for" : unreliable ? "Unreliable prediction" : "Model prediction"}</h2>
             <p className="mt-1 text-2xl font-semibold tracking-tight">{scores ? STAGES[top].name : "Five stages, mildest first"}</p>
+            {scores && unreliable && (
+              <p className="mt-1 text-sm font-medium text-red-700">
+                This image did not pass the retina check. Ignore the result unless it is a real retinal photo.
+              </p>
+            )}
             {scores && scores[top] < LOW_CONFIDENCE && (
               <p className="mt-1 text-sm text-amber-800">Low confidence: the model is not sure about this image.</p>
             )}
